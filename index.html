@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CloudVault Tasks — Pro Cloud Workspace</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #12161f;
+      --surface-2: #181d29;
+      --border: #262e3f;
+      --text: #f3f4f6;
+      --muted: #9aa4b8;
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --accent-soft: rgba(249, 115, 22, 0.14);
+      --danger: #ef4444;
+      --success: #22c55e;
+      --star: #facc15;
+      --info: #38bdf8;
+    }
+
+    * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, rgba(249, 115, 22, 0.08), transparent 45%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px;
+    }
+
+    .app-shell {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(249, 115, 22, 0.45);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 1.15rem;
+    }
+
+    h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.2px; }
+    .sub { margin: 2px 0 0; color: var(--muted); font-size: 0.88rem; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+
+    .badge.live { border-color: rgba(34, 197, 94, 0.4); color: #86efac; background: rgba(34, 197, 94, 0.1); }
+    .badge.demo { border-color: rgba(56, 189, 248, 0.4); color: #7dd3fc; background: rgba(56, 189, 248, 0.1); }
+
+    .auth-card {
+      max-width: 460px;
+      margin: 36px auto;
+      display: grid;
+      gap: 12px;
+    }
+
+    input, select, button {
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 10px 13px;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: var(--surface-2);
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover { background: var(--accent-hover); }
+    button:active { transform: scale(0.98); }
+
+    button.ghost {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    button.ghost:hover { border-color: #3c475e; background: #202737; }
+
+    button.danger {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+    button.danger:hover { background: var(--danger); color: #fff; }
+
+    button.icon-btn {
+      padding: 7px 10px;
+      font-size: 0.85rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    button.icon-btn.starred {
+      border-color: rgba(250, 204, 21, 0.55);
+      background: rgba(250, 204, 21, 0.14);
+      color: var(--star);
+    }
+
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .stack { display: grid; gap: 12px; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--muted); }
+    .stat-val { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
+
+    .progress-wrap {
+      margin-bottom: 16px;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .progress-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #fb923c);
+      transition: width 0.25s ease;
+    }
+
+    .composer {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr auto;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab {
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .tab.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #fdba74;
+    }
+
+    .task-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 15px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease;
+    }
+    .task-card.is-starred { border-color: rgba(250, 204, 21, 0.45); }
+    .task-card.is-done .task-title { text-decoration: line-through; color: var(--muted); }
+
+    .task-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .check-input {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--success);
+      cursor: pointer;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .task-title {
+      font-weight: 600;
+      font-size: 0.96rem;
+      word-break: break-word;
+    }
+
+    .task-meta {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .chip {
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: var(--bg);
+    }
+    .chip.high { color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.12); }
+    .chip.medium { color: #fde68a; border-color: rgba(250, 204, 21, 0.4); background: rgba(250, 204, 21, 0.1); }
+    .chip.low { color: #86efac; border-color: rgba(34, 197, 94, 0.4); background: rgba(34, 197, 94, 0.1); }
+    .chip.overdue { color: #f87171; border-color: rgba(248, 113, 113, 0.6); }
+
+    .task-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .status-bar {
+      margin-top: 14px;
+      font-size: 0.85rem;
+      color: #fdba74;
+      min-height: 20px;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+
+    .hidden { display: none; }
+
+    @media (max-width: 780px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .composer { grid-template-columns: 1fr 1fr; }
+      .composer .title-input { grid-column: 1 / -1; }
+      .composer button { grid-column: 1 / -1; }
+      .task-card { flex-direction: column; align-items: stretch; }
+      .task-actions { justify-content: flex-end; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Auth View -->
+    <div id="authView" class="card auth-card">
+      <div class="brand">
+        <div class="logo">CV</div>
+        <div>
+          <h1>CloudVault Tasks</h1>
+          <p class="sub">مساحة مهام سحابية آمنة على Firebase PaaS</p>
+        </div>
+      </div>
+
+      <input id="emailInput" type="email" placeholder="البريد الإلكتروني" autocomplete="email" />
+      <input id="passwordInput" type="password" placeholder="كلمة المرور (6 أحرف أو أكثر)" autocomplete="current-password" />
+
+      <div class="row">
+        <button id="loginBtn" type="button" style="flex:1;">تسجيل الدخول</button>
+        <button id="signupBtn" type="button" class="ghost" style="flex:1;">إنشاء حساب</button>
+      </div>
+
+      <button id="demoBtn" type="button" class="ghost">وضع العرض التجريبي (احتياطي بدون إنترنت)</button>
+      <div id="authStatus" class="status-bar"></div>
+    </div>
+
+    <!-- App View -->
+    <div id="appView" class="card hidden">
+      <div class="header">
+        <div class="brand">
+          <div class="logo">CV</div>
+          <div>
+            <h1>CloudVault Tasks</h1>
+            <p class="sub" id="userLabel"></p>
+          </div>
+        </div>
+        <div class="row">
+          <span id="modeBadge" class="badge live">Firestore Live</span>
+          <button id="exportBtn" type="button" class="ghost">تصدير JSON</button>
+          <button id="clearDoneBtn" type="button" class="ghost">حذف المكتمل</button>
+          <button id="logoutBtn" type="button" class="danger">خروج</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat"><div class="stat-label">الإجمالي</div><div class="stat-val" id="statTotal">0</div></div>
+        <div class="stat"><div class="stat-label">قيد التنفيذ</div><div class="stat-val" id="statActive">0</div></div>
+        <div class="stat"><div class="stat-label">مكتملة</div><div class="stat-val" id="statDone">0</div></div>
+        <div class="stat"><div class="stat-label">مميزة بنجمة</div><div class="stat-val" id="statStarred">0</div></div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span>نسبة الإنجاز</span>
+          <span id="progressText">0%</span>
+        </div>
+        <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+      </div>
+
+      <form id="taskForm" class="composer">
+        <input id="titleInput" class="title-input" type="text" placeholder="أضف مهمة جديدة..." required />
+        <select id="priorityInput">
+          <option value="medium">أولوية: متوسطة</option>
+          <option value="high">أولوية: عالية</option>
+          <option value="low">أولوية: منخفضة</option>
+        </select>
+        <select id="categoryInput">
+          <option value="Study">دراسة</option>
+          <option value="Work">عمل</option>
+          <option value="Personal">شخصي</option>
+        </select>
+        <input id="dueInput" type="date" title="موعد الاستحقاق" />
+        <button type="submit">إضافة</button>
+      </form>
+
+      <div class="toolbar">
+        <div class="tabs" id="filterTabs">
+          <button type="button" class="tab active" data-filter="all">الكل</button>
+          <button type="button" class="tab" data-filter="active">نشطة</button>
+          <button type="button" class="tab" data-filter="completed">مكتملة</button>
+          <button type="button" class="tab" data-filter="starred">★ مميزة</button>
+        </div>
+        <div class="row">
+          <input id="searchInput" type="search" placeholder="بحث في المهام..." style="min-width:190px;" />
+          <select id="sortSelect">
+            <option value="smart">ترتيب ذكي (نجمة + أولوية)</option>
+            <option value="newest">الأحدث أولاً</option>
+            <option value="due">الأقرب استحقاقاً</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="taskList" class="stack"></div>
+      <div id="appStatus" class="status-bar"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      query,
+      where,
+      onSnapshot,
+      doc,
+      updateDoc,
+      deleteDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDzQNub1q8HBNezxXEeU4qJxMwvH_fmbyk",
+      authDomain: "cloudvault-tasks.firebaseapp.com",
+      databaseURL: "https://cloudvault-tasks-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "cloudvault-tasks",
+      storageBucket: "cloudvault-tasks.firebasestorage.app",
+      messagingSenderId: "1074125714878",
+      appId: "1:1074125714878:web:8758f926e27938f4c875ef",
+      measurementId: "G-T4JT8F8Z19"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const authView = document.getElementById("authView");
+    const appView = document.getElementById("appView");
+    const userLabel = document.getElementById("userLabel");
+    const modeBadge = document.getElementById("modeBadge");
+    const taskList = document.getElementById("taskList");
+    const authStatus = document.getElementById("authStatus");
+    const appStatus = document.getElementById("appStatus");
+
+    let currentUser = null;
+    let isDemo = false;
+    let unsubscribeSnapshot = null;
+    let tasks = [];
+    let activeFilter = "all";
+
+    const DEMO_KEY = "cloudvault_demo_tasks_v1";
+    const priorityRank = { high: 3, medium: 2, low: 1 };
+    const priorityLabels = { high: "عالية", medium: "متوسطة", low: "منخفضة" };
+    const categoryLabels = { Study: "دراسة", Work: "عمل", Personal: "شخصي" };
+
+    function setMsg(msg, isAuth = false) {
+      (isAuth ? authStatus : appStatus).textContent = msg;
+    }
+
+    function escapeHtml(str = "") {
+      return str.replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function loadDemoTasks() {
+      try {
+        tasks = JSON.parse(localStorage.getItem(DEMO_KEY) || "[]");
+      } catch {
+        tasks = [];
+      }
+      renderAll();
+    }
+
+    function saveDemoTasks() {
+      localStorage.setItem(DEMO_KEY, JSON.stringify(tasks));
+      renderAll();
+    }
+
+    // Auth actions
+    document.getElementById("signupBtn").addEventListener("click", async () => {
+      const email = document.getElementById("emailInput").value.trim();
+      const pass = document.getElementById("passwordInput").value;
+      try {
+        await createUserWithEmailAndPassword(auth, email, pass);
+        setMsg("تم إنشاء الحساب بنجاح.", true);
+      } catch (e) {
+        setMsg(e.message, true);
+      }
+    });
+
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      const email = document.getElementById("emailInput").value.trim();
+      const pass = document.getElementById("passwordInput").value;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        setMsg("", true);
+      } catch (e) {
+        setMsg(e.message, true);
+      }
+    });
+
+    document.getElementById("demoBtn").addEventListener("click", () => {
+      isDemo = true;
+      currentUser = { uid: "demo-user", email: "demo@cloudvault.local" };
+      modeBadge.textContent = "Demo Mode";
+      modeBadge.className = "badge demo";
+      userLabel.textContent = "وضع تجريبي محلي (بدون اتصال Firebase)";
+      authView.classList.add("hidden");
+      appView.classList.remove("hidden");
+      loadDemoTasks();
+      setMsg("تم تشغيل الوضع التجريبي.");
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      if (unsubscribeSnapshot) unsubscribeSnapshot();
+      tasks = [];
+      if (isDemo) {
+        isDemo = false;
+        currentUser = null;
+        appView.classList.add("hidden");
+        authView.classList.remove("hidden");
+        return;
+      }
+      await signOut(auth);
+    });
+
+    // Create task
+    document.getElementById("taskForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const titleInput = document.getElementById("titleInput");
+      const title = titleInput.value.trim();
+      if (!title) return;
+
+      const payload = {
+        title,
+        completed: false,
+        starred: false,
+        priority: document.getElementById("priorityInput").value,
+        category: document.getElementById("categoryInput").value,
+        dueDate: document.getElementById("dueInput").value || "",
+        uid: currentUser.uid,
+        createdAtMs: Date.now()
+      };
+
+      try {
+        if (isDemo) {
+          tasks.unshift({ id: "demo-" + Date.now(), ...payload });
+          saveDemoTasks();
+        } else {
+          await addDoc(collection(db, "tasks"), { ...payload, createdAt: serverTimestamp() });
+        }
+        titleInput.value = "";
+        document.getElementById("dueInput").value = "";
+        setMsg("تمت إضافة المهمة.");
+      } catch (err) {
+        setMsg(err.message);
+      }
+    });
+
+    // Toggle completion
+    async function toggleComplete(task) {
+      try {
+        if (isDemo) {
+          tasks = tasks.map((t) => t.id === task.id ? { ...t, completed: !t.completed } : t);
+          saveDemoTasks();
+        } else {
+          await updateDoc(doc(db, "tasks", task.id), { completed: !task.completed });
+        }
+      } catch (err) {
+        setMsg(err.message);
+      }
+    }
+
+    // Toggle star
+    async function toggleStar(task) {
+      try {
+        if (isDemo) {
+          tasks = tasks.map((t) => t.id === task.id ? { ...t, starred: !t.starred } : t);
+          saveDemoTasks();
+        } else {
+          await updateDoc(doc(db, "tasks", task.id), { starred: !task.starred });
+        }
+      } catch (err) {
+        setMsg(err.message);
+      }
+    }
+
+    // Edit title
+    async function editTask(task) {
+      const nextTitle = prompt("تعديل عنوان المهمة:", task.title);
+      if (!nextTitle || !nextTitle.trim()) return;
+      try {
+        if (isDemo) {
+          tasks = tasks.map((t) => t.id === task.id ? { ...t, title: nextTitle.trim() } : t);
+          saveDemoTasks();
+        } else {
+          await updateDoc(doc(db, "tasks", task.id), { title: nextTitle.trim() });
+        }
+        setMsg("تم تحديث المهمة.");
+      } catch (err) {
+        setMsg(err.message);
+      }
+    }
+
+    // Delete task
+    async function removeTask(id) {
+      try {
+        if (isDemo) {
+          tasks = tasks.filter((t) => t.id !== id);
+          saveDemoTasks();
+        } else {
+          await deleteDoc(doc(db, "tasks", id));
+        }
+        setMsg("تم حذف المهمة.");
+      } catch (err) {
+        setMsg(err.message);
+      }
+    }
+
+    // Clear completed
+    document.getElementById("clearDoneBtn").addEventListener("click", async () => {
+      const doneTasks = tasks.filter((t) => t.completed);
+      if (!doneTasks.length) return setMsg("لا توجد مهام مكتملة لحذفها.");
+      try {
+        if (isDemo) {
+          tasks = tasks.filter((t) => !t.completed);
+          saveDemoTasks();
+        } else {
+          await Promise.all(doneTasks.map((t) => deleteDoc(doc(db, "tasks", t.id))));
+        }
+        setMsg(`تم حذف ${doneTasks.length} مهمة مكتملة.`);
+      } catch (err) {
+        setMsg(err.message);
+      }
+    });
+
+    // Export JSON
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(tasks, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "cloudvault-tasks.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      setMsg("تم تصدير المهام بصيغة JSON.");
+    });
+
+    // Filter & Search & Sort listeners
+    document.getElementById("filterTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab");
+      if (!btn) return;
+      activeFilter = btn.dataset.filter;
+      document.querySelectorAll(".tab").forEach((el) => el.classList.toggle("active", el === btn));
+      renderAll();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", renderAll);
+    document.getElementById("sortSelect").addEventListener("change", renderAll);
+
+    function renderStats() {
+      const total = tasks.length;
+      const done = tasks.filter((t) => t.completed).length;
+      const active = total - done;
+      const starred = tasks.filter((t) => t.starred).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statActive").textContent = active;
+      document.getElementById("statDone").textContent = done;
+      document.getElementById("statStarred").textContent = starred;
+      document.getElementById("progressText").textContent = `${pct}%`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+    }
+
+    function renderAll() {
+      renderStats();
+
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const sortMode = document.getElementById("sortSelect").value;
+      const today = new Date().toISOString().slice(0, 10);
+
+      let list = tasks.filter((t) => {
+        if (activeFilter === "active" && t.completed) return false;
+        if (activeFilter === "completed" && !t.completed) return false;
+        if (activeFilter === "starred" && !t.starred) return false;
+        if (q && !String(t.title || "").toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (sortMode === "newest") return (b.createdAtMs || 0) - (a.createdAtMs || 0);
+        if (sortMode === "due") {
+          if (!a.dueDate && !b.dueDate) return 0;
+          if (!a.dueDate) return 1;
+          if (!b.dueDate) return -1;
+          return a.dueDate.localeCompare(b.dueDate);
+        }
+        // smart sort: active first -> starred -> priority -> newest
+        if (Boolean(a.completed) !== Boolean(b.completed)) return a.completed ? 1 : -1;
+        if (Boolean(a.starred) !== Boolean(b.starred)) return a.starred ? -1 : 1;
+        const pDiff = (priorityRank[b.priority] || 2) - (priorityRank[a.priority] || 2);
+        if (pDiff !== 0) return pDiff;
+        return (b.createdAtMs || 0) - (a.createdAtMs || 0);
+      });
+
+      taskList.innerHTML = "";
+      if (!list.length) {
+        taskList.innerHTML = '<div class="empty">لا توجد مهام مطابقة للفلتر الحالي.</div>';
+        return;
+      }
+
+      for (const task of list) {
+        const isOverdue = !task.completed && task.dueDate && task.dueDate < today;
+        const card = document.createElement("div");
+        card.className = `task-card ${task.starred ? "is-starred" : ""} ${task.completed ? "is-done" : ""}`;
+
+        const left = document.createElement("div");
+        left.className = "task-left";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "check-input";
+        checkbox.checked = Boolean(task.completed);
+        checkbox.title = "تحديد كمكتملة";
+        checkbox.addEventListener("change", () => toggleComplete(task));
+
+        const content = document.createElement("div");
+        content.innerHTML = `
+          <div class="task-title">${escapeHtml(task.title)}</div>
+          <div class="task-meta">
+            <span class="chip ${task.priority || "medium"}">أولوية: ${priorityLabels[task.priority] || "متوسطة"}</span>
+            <span class="chip">${categoryLabels[task.category] || "دراسة"}</span>
+            ${task.dueDate ? `<span class="chip ${isOverdue ? "overdue" : ""}">${isOverdue ? "متأخرة: " : "استحقاق: "}${escapeHtml(task.dueDate)}</span>` : ""}
+          </div>
+        `;
+
+        left.append(checkbox, content);
+
+        const actions = document.createElement("div");
+        actions.className = "task-actions";
+
+        const starBtn = document.createElement("button");
+        starBtn.type = "button";
+        starBtn.className = `icon-btn ${task.starred ? "starred" : ""}`;
+        starBtn.textContent = task.starred ? "★" : "☆";
+        starBtn.title = "تمييز بنجمة";
+        starBtn.addEventListener("click", () => toggleStar(task));
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "ghost";
+        editBtn.textContent = "تعديل";
+        editBtn.addEventListener("click", () => editTask(task));
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "danger";
+        delBtn.textContent = "حذف";
+        delBtn.addEventListener("click", () => removeTask(task.id));
+
+        actions.append(starBtn, editBtn, delBtn);
+        card.append(left, actions);
+        taskList.appendChild(card);
+      }
+    }
+
+    function subscribeFirestore(uid) {
+      if (unsubscribeSnapshot) unsubscribeSnapshot();
+      const q = query(collection(db, "tasks"), where("uid", "==", uid));
+      unsubscribeSnapshot = onSnapshot(q, (snap) => {
+        tasks = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderAll();
+      }, (err) => setMsg(err.message));
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (isDemo) return;
+      if (user) {
+        currentUser = user;
+        modeBadge.textContent = "Firestore Live";
+        modeBadge.className = "badge live";
+        userLabel.textContent = `الحساب: ${user.email}`;
+        authView.classList.add("hidden");
+        appView.classList.remove("hidden");
+        subscribeFirestore(user.uid);
+      } else {
+        currentUser = null;
+        if (unsubscribeSnapshot) unsubscribeSnapshot();
+        tasks = [];
+        appView.classList.add("hidden");
+        authView.classList.remove("hidden");
+      }
+    });
+  </script>
+</body>
+</html>
